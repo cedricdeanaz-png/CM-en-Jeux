@@ -7,7 +7,7 @@
 const DEBUT = '2027-05-17', FIN = '2027-05-21';
 
 /* Adresse du programme Google (elle finit par /exec). Vide : pas de saisie par les écoles. */
-const SERVICE = 'https://script.google.com/macros/s/AKfycbyNrlfEeePug3bw0EA5U1AsQUPqtTaC3yAWrMLd9gu7lZHhiN-AVmXFh94P7kpJsdV6/exec';
+const SERVICE = 'https://script.google.com/macros/s/AKfycbxuPde0l8_YINv_AI5qNOReCKaoMfR80Tfy48dLtDAgQdk7HCAytoaQkX45UwtJd0bO/exec';
 
 /* Effectifs : tableau récapitulatif du 11 décembre 2026.
    attente:true = classe annoncée mais pas encore confirmée. */
