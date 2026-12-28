@@ -1,0 +1,15 @@
+{
+  "name": "Les CM' en Jeux 2027",
+  "short_name": "CM' en Jeux",
+  "description": "Programme, groupes, délégations et voyages des CM' en Jeux, du 17 au 21 mai 2027 à Grammatiko, en Grèce.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff3c9",
+  "theme_color": "#0b5fa5",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
