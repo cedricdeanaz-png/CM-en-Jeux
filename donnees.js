@@ -28,9 +28,10 @@ const DELEGATIONS = [
   { id: 'istanbul', ville: 'Istanbul', pays: 'Turquie', etab: '', acc: 0, note: 'Participation en attente de réponse.', classes: [] }
 ];
 
-/* Les 8 ateliers du dossier. Deux ateliers de même « duo » s'enchaînent sur une demi-journée. */
+/* Les 8 ateliers des rotations, faits en classes entières. L'ultimate et le Pri-Pri n'en font pas partie :
+   ce sont des temps forts, joués en équipes mélangées (voir TOURNOIS). Deux ateliers de même « duo » s'enchaînent sur une demi-journée. */
 const ATELIERS = [
-  { id: 'ultimate', nom: 'Ultimate', court: 'Ultimate', duo: 0, ic: 'disque', coul: '#0b6fb8', lieu: 'Grand terrain en herbe', d: 'Lancer, attraper, se démarquer. On joue sans contact et on s’arbitre soi-même.' },
+  { id: 'volley', nom: 'Volley avec blocage', court: 'Volley', duo: 0, ic: 'volley', coul: '#0b6fb8', lieu: 'Terrain de beach-volley', d: 'On bloque le ballon dans ses mains, puis on le renvoie par-dessus le filet.' },
   { id: 'dessin', nom: 'Dessiner les Jeux', court: 'Dessin', duo: 0, ic: 'crayon', coul: '#b0408a', lieu: 'Salle de musique et d’arts', d: 'Atelier arts : garder une trace des Jeux, comme les peintres des vases grecs.' },
   { id: 'poule', nom: 'Poule, renard, vipère', court: 'Poule-renard', duo: 1, ic: 'renard', coul: '#c4431c', lieu: 'Espace enherbé', d: 'Trois familles, chacune chasse et chacune est chassée. Le grand jeu collectif de la rencontre.' },
   { id: 'flashmob', nom: 'Flashmob', court: 'Flashmob', duo: 1, ic: 'danse', coul: '#8a5a00', lieu: 'Parvis de l’amphithéâtre', d: 'Apprendre la chorégraphie que tout le monde dansera ensemble le jeudi.' },
@@ -46,7 +47,7 @@ const POULES = ['Olympie', 'Delphes', 'Corinthe', 'Némée', 'Sparte', 'Thèbes'
 
 const TOURNOIS = {
   pripri: { nom: 'Tournoi de Pri-Pri', quand: 'Mardi 18 mai', minutes: 80, jeu: 6, regles: 'regles-pri-pri.pdf', d: 'Six joueurs par équipe sur le terrain, remplacements illimités. Terrains de 10 m sur 15 m.' },
-  ultimate: { nom: 'Tournoi d’ultimate', quand: 'Mercredi 19 mai', minutes: 120, d: 'Une poule par terrain. Pendant qu’une rencontre se joue, une équipe arbitre et compte les points, les autres soufflent et encouragent.' }
+  ultimate: { nom: 'Tournoi d’ultimate', quand: 'Mercredi 19 mai', minutes: 120, d: 'À préparer en classe avant le séjour : lancer, attraper et les règles de base. Une poule par terrain. Pendant qu’une rencontre se joue, une équipe arbitre et compte les points, les autres soufflent et encouragent.' }
 };
 
 /* rot = numéro de rotation (0 à 3) : deux ateliers de 50 min séparés par 10 min.
@@ -72,7 +73,7 @@ const PROGRAMME = [
     { h: '20:30', f: '22:00', t: 'Soirée culturelle', l: 'Amphithéâtre', d: 'Exposés sur les villes, dégustations et défilé en costume traditionnel.', type: 'fete' }] },
   { date: '2027-05-19', nom: 'Mercredi', titre: 'La journée de l’ultimate', items: [
     { h: '07:30', f: '08:30', t: 'Petit-déjeuner', l: 'Salles à manger', d: '', type: 'vie' },
-    { h: '09:00', f: '09:30', t: 'Prise en main du disque', l: 'Grand terrain en herbe', d: 'Pour tous, par poule : certaines classes n’ont pas encore fait l’atelier ultimate.', type: 'sport' },
+    { h: '09:00', f: '09:30', t: 'Échauffement par équipe', l: 'Grand terrain en herbe', d: 'Chacun retrouve son équipe, s’échauffe et revoit les règles apprises en classe.', type: 'sport' },
     { h: '09:45', f: '11:45', t: 'Tournoi d’ultimate', l: 'Grand terrain en herbe', d: 'Équipes mélangées : des élèves de deux villes dans chaque équipe.', type: 'sport', tournoi: 'ultimate' },
     { h: '12:30', f: '14:00', t: 'Déjeuner et temps calme', l: 'Salles à manger', d: '', type: 'vie' },
     { h: '14:15', f: '16:05', t: 'Ateliers, 3e rotation', l: '', d: '', type: 'atelier', rot: 2 },

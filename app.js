@@ -8,11 +8,11 @@ const DESSINS = {
   avion: 'M10 21l2-2v-5l9 3v-2l-9-6V4c0-2-3-2-3 0v5L1 15v2l8-3v5l-2 2z', plus: 'M5 12h.01M12 12h.01M19 12h.01', drapeau: 'M5 21V4M5 4c5-3 8 3 14 0v9c-6 3-9-3-14 0', info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 7.5v.01',
   liste: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', oui: 'M4 13l5 5L20 6', non: 'M12 4v10M12 19v.01',
   disque: 'M12 5c6 0 10 3 10 7s-4 7-10 7S2 16 2 12s4-7 10-7zM12 9c3 0 5 1 5 3s-2 3-5 3-5-1-5-3 2-3 5-3z', crayon: 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4', renard: 'M3 4l5 4h8l5-4-1 9-8 8-8-8zM9 12v.01M15 12v.01M12 17v.01',
-  danse: 'M14 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM4 5l6 4h5l5-4M12 9l-1 6-5 6M11 15l6 2-1 5', ballon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8l4 3-1.5 5h-5L8 11zM12 3v5M20 9l-4 2M17 19l-2.500-3M7 19l2.500-3M4 9l4 2',
+  volley: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 12c0-4 2-7 5-7.500M12 12c3.500 2 7 2 9-.5M12 12c-3.500 2-5 5-4 8M12 12c-3-2-6.500-2-8.500 0M12 12c1 3.500 0 6.500-2 8.800', danse: 'M14 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM4 5l6 4h5l5-4M12 9l-1 6-5 6M11 15l6 2-1 5', ballon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8l4 3-1.5 5h-5L8 11zM12 3v5M20 9l-4 2M17 19l-2.500-3M7 19l2.500-3M4 9l4 2',
   saut: 'M16 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 6l6 2 4 1 5-2M11 8l-1 5 5 1 5 3M10 13l-6 2M2 21h20', boussole: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM16 8l-2.500 5.500L8 16l2.500-5.500z', panier: 'M4 3h16v9H4zM8 12h8l-1.500 9h-5zM9 16h6M9 8h6v4H9z'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${DESSINS[n]}"/></svg>`;
-const PAGES = { accueil: ['Accueil', 'maison'], programme: ['Programme', 'cal'], groupes: ['Groupes', 'groupes'], ateliers: ['Ateliers', 'disque'], delegations: ['Délégations', 'drapeau'], voyages: ['Voyages', 'avion'], infos: ['Infos', 'info'], ecole: ['Mon école', 'cle'], organisation: ['Organisation', 'liste'] };
+const PAGES = { accueil: ['Accueil', 'maison'], programme: ['Programme', 'cal'], groupes: ['Groupes', 'groupes'], ateliers: ['Ateliers', 'ballon'], delegations: ['Délégations', 'drapeau'], voyages: ['Voyages', 'avion'], infos: ['Infos', 'info'], ecole: ['Mon école', 'cle'], organisation: ['Organisation', 'liste'] };
 /* Pages visibles selon l'accès : tout le monde, une école, l'organisation. */
 const visibles = () => Object.keys(PAGES).filter(k => role() === 'orga' ? k !== 'ecole' : k !== 'voyages' && k !== 'organisation');
 const onglets = () => ['accueil', 'programme', 'groupes', role() === 'orga' ? 'voyages' : 'ecole'];
@@ -124,20 +124,33 @@ const choixClasse = () => `<label>Ma classe<select id="ma-classe" data-ch="moi">
 const V = {};
 
 V.accueil = () => {
-  const [y, m, j] = DEBUT.split('-').map(Number), n = new Date(), J = Math.round((new Date(y, m - 1, j) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5), t = total(false);
+  const [y, m, j] = DEBUT.split('-').map(Number), n = new Date(), J = Math.round((new Date(y, m - 1, j) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5), t = total(false), moi = classes().find(c => c.id === E.moi), par = moi && plan().par[moi.id];
+  const defis = par ? programme().flatMap(j => j.items.filter(i => i.rot !== undefined).flatMap(i => [0, 1].map(k => ({ a: atelier(par[i.rot], k), q: `${j.nom}, ${fr(hm(min(i.h) + k * 60))}` })))) : ATELIERS.map(a => ({ a, q: a.lieu }));
+  const villes = delegs().filter(d => eleves(d)).map(d => `<span>${esc(d.ville)}</span>`).join('');
   const sans = delegs().filter(d => d.classes.length && !['arrivee', 'depart'].every(s => trajets().some(x => x.deleg === d.id && x.sens === s)));
   return `<section class="hero">${scene()}<img class="rond" src="logo.png" alt="Logo des CM en Jeux : sport, art, inclusion, compétition"><div class="txt">
-    <h1>Les CM' en Jeux</h1><p class="lead">Une petite olympiade pour les CM1 et CM2, au pays où les Jeux sont nés.<br>Du lundi 17 au vendredi 21 mai 2027, à Grammatiko.</p>
-    <div class="jours">${J > 0 ? `<span class="gros">${J}</span><b>jours avant l’ouverture du village</b>` : J > -5 ? '<span class="gros">C’est parti !</span>' : '<span class="gros">Merci à tous</span>'}</div>
+    <h1>Les CM' en Jeux</h1><p class="lead">${moi ? `Salut les ${esc(moi.nom)} ${/^[AEIOUYÉÈÎ]/i.test(ville(moi.deleg)) ? 'd’' : 'de '}${esc(ville(moi.deleg))} ! Prêts pour la Grèce ?` : 'Cinq jours de sport et de défis, au pays où les Jeux sont nés.'}<br>17 au 21 mai 2027, Grammatiko</p>
+    <div class="jours">${J > 0 ? `<div id="rebours" role="timer" aria-label="Temps avant l’ouverture du village">${rebours()}</div>` : J > -5 ? '<span class="gros">C’est parti !</span>' : '<span class="gros">Merci à tous</span>'}</div>
     <div class="rg"><a class="bt" href="#programme">Voir le programme</a>${role() === 'orga' ? '<a class="bt clair" href="#delegations">Inscrire une délégation</a>' : '<a class="bt clair" href="#ecole">Espace de mon école</a>'}</div></div></section>
+  <div class="defile"><div>${villes}${villes.replace(/<span>/g, '<span aria-hidden="true">').repeat(3)}</div></div>
   <section class="bande pile"><div class="chiffres"><div><span class="gros">${t.c}</span>classes confirmées</div><div><span class="gros">${delegs().filter(d => eleves(d)).length}</span>délégations</div><div><span class="gros">${t.e}</span>élèves</div><div><span class="gros">${t.a}</span>accompagnateurs</div></div>
     <div class="g3">
       <div class="carte"><h2>Le parcours de ma classe</h2><p>Choisissez votre classe : le programme et les groupes affichent alors ses ateliers et ses partenaires.</p>${choixClasse()}${E.moi ? '<a class="bt" href="#programme">Voir ma semaine</a>' : ''}</div>
       ${role() !== 'orga' ? `<div class="carte"><h2>${role() === 'ecole' ? esc(ville(monId())) : 'Écoles inscrites'}</h2><p>${role() === 'ecole' ? 'Vérifiez vos classes et indiquez votre voyage.' : 'Avec le code reçu de l’organisation, complétez votre fiche et votre voyage.'}</p><a class="bt" href="#ecole">Espace de mon école</a></div>` : `<div class="carte"><h2>Voyages à renseigner</h2><p>${sans.length ? `${pl(sans.length, 'délégation')} : ${esc(sans.map(d => d.ville).join(', '))}.` : 'Toutes les arrivées et tous les départs sont renseignés.'}</p><a class="bt" href="#voyages">Arrivées et départs</a></div>`}
       <div class="carte"><h2>Le mot de la chouette</h2><p id="mot" aria-live="polite">${mot()}</p><button class="bt or" data-act="mot">Un autre mot grec</button></div>
     </div>
-    <div class="carte"><h2>L’esprit des Jeux</h2><p style="max-width:75ch">Respect, coopération, partage, plaisir de jouer, inclusion, rencontre. Les groupes changent à chaque rotation : au fil de la semaine, chaque classe joue avec des enfants d’autres villes.</p></div></section>`;
+  </section>
+  <section class="bande pile nuit"><h2 class="geant">${par ? 'Vos 8 défis, dans l’ordre' : '8 ateliers, 2 grands tournois'}</h2>
+    <div class="defis">${defis.map(x => `<a class="defi" href="#ateliers" style="background:${x.a.coul}">${ic(x.a.ic)}<b>${esc(x.a.nom)}</b><span>${esc(x.q)}</span></a>`).join('')}</div>
+    <div class="g2">${[['pripri', 'ballon'], ['ultimate', 'disque']].map(([k, i]) => `<button class="fort" data-act="voir-tournoi" data-i="${k}">${ic(i)}<span><b>${TOURNOIS[k].nom}</b>${TOURNOIS[k].quand}, en équipes mélangées</span></button>`).join('')}</div></section>
+  <section class="bande pile"><div class="carte"><h2>L’esprit des Jeux</h2><p style="max-width:75ch">Respect, coopération, partage, plaisir de jouer, inclusion, rencontre. Les groupes changent à chaque rotation : au fil de la semaine, chaque classe joue avec des enfants d’autres villes.</p></div></section>`;
 };
+/* Compte à rebours jusqu'à l'ouverture du village : lundi 17 mai, 10 h en Grèce. */
+function rebours() {
+  const s = Math.max(0, Math.floor((Date.parse(DEBUT + 'T10:00:00+03:00') - Date.now()) / 1000));
+  return [[Math.floor(s / 86400), 'jours'], [Math.floor(s / 3600) % 24, 'heures'], [Math.floor(s / 60) % 60, 'min'], [s % 60, 's']].map(([n, u]) => `<span><b class="gros">${n}</b>${u}</span>`).join('');
+}
+setInterval(() => { const e = $('#rebours'); if (e && !document.hidden) e.innerHTML = rebours(); }, 1000);
 let iMot = 0;
 const mot = () => { const [g, p, f] = MOTS_GRECS[iMot % MOTS_GRECS.length]; return `<b lang="el" class="gros" style="font-size:30px">${g}</b><br>se dit « ${p} » et veut dire « ${f} »`; };
 
@@ -158,7 +171,7 @@ V.programme = () => {
   return `<section class="bande pile">${titre('Programme', 'Programme prévisionnel : les heures peuvent encore changer.', role() === 'orga' ? '<button class="bt clair" data-act="prog-modif">Modifier cette journée</button>' : '')}
     <div class="g2">${choixClasse()}</div>
     <div class="choix" role="group" aria-label="Journées">${js.map((x, i) => `<button data-act="jour" data-i="${i}" aria-pressed="${i === E.jour}">${esc(x.nom)}<small>${+x.date.slice(8)} mai</small></button>`).join('')}</div>
-    <div class="carte"><h2>${esc(j.titre)}</h2><ul class="fil">${j.items.map(i => `<li class="${esc(i.type)}"><time>${esc(fr(i.h))}<small>${esc(fr(i.f))}</small></time><div><h3>${esc(i.t)}</h3>${i.l ? `<p class="doux">${esc(i.l)}</p>` : ''}${i.d ? `<p>${esc(i.d)}</p>` : ''}${bloc(i)}</div></li>`).join('')}</ul></div></section>`;
+    <div class="carte jour j${js.indexOf(j)}"><h2 class="geant">${esc(j.titre)}</h2><ul class="fil">${j.items.map(i => `<li class="${esc(i.type)}"><time>${esc(fr(i.h))}<small>${esc(fr(i.f))}</small></time><div>${i.tournoi ? ic(i.tournoi === 'ultimate' ? 'disque' : 'ballon') : ''}<h3>${esc(i.t)}</h3>${i.l ? `<p class="doux">${esc(i.l)}</p>` : ''}${i.d ? `<p>${esc(i.d)}</p>` : ''}${bloc(i)}</div></li>`).join('')}</ul></div></section>`;
 };
 
 function controles() {
@@ -182,13 +195,13 @@ V.groupes = () => {
   if (o === 'rotations') {
     const g = groupesRot(E.bloc), d = debutRot(E.bloc);
     c = `<div class="choix" role="group" aria-label="Rotations">${[0, 1, 2, 3].map(b => `<button data-act="bloc" data-i="${b}" aria-pressed="${b === E.bloc}">Rotation ${b + 1}<small>${quandRot(b)}</small></button>`).join('')}</div>
-    <p class="doux">Les deux groupes d’un même duo d’ateliers échangent au bout de 50 minutes.${role() === 'orga' ? ' Touchez une classe pour changer son parcours.' : ''}</p>
+    <p class="doux">Les classes restent entières. Les deux groupes d’un même duo d’ateliers échangent au bout de 50 minutes. Le Pri-Pri et l’ultimate sont des temps forts à part, en équipes mélangées.${role() === 'orga' ? ' Touchez une classe pour changer son parcours.' : ''}</p>
     <div class="g2">${[0, 1, 2, 3].map(q => { const a = atelier(q * 2, 0), b = atelier(q * 2, 1); return `<article class="duo"><header><span style="background:${a.coul}">${ic(a.ic)}${a.court}</span><span style="background:${b.coul}">${ic(b.ic)}${b.court}</span></header><div class="deux">${[0, 1].map(h => { const m = g[q * 2 + h]; return `<div><div class="rg entre"><h3>${GROUPES[q * 2 + h]}</h3><span class="puce ${somme(m) > p.cap ? 'non' : ''}">${pl(somme(m), 'élève')}</span></div><p class="ordre">${[0, 1].map(k => `${d ? fr(hm(d.h + k * 60)) + ' ' : ''}${atelier(q * 2 + h, k).court}`).join('<br>')}</p>${m.map(x => `<${role() === 'orga' ? `button data-act="classe" data-id="${esc(x.id)}"` : 'div'} class="classe ${x.id === E.moi ? 'moi' : ''}"><b>${esc(nomC(x))}</b><span>${x.n}</span></${role() === 'orga' ? 'button' : 'div'}>`).join('')}</div>`; }).join('')}</div></article>`; }).join('')}</div>`;
   } else if (o === 'classes') {
     c = `<div class="carte"><div class="scroll"><table class="parc"><thead><tr><th class="name">Classe</th>${[0, 1, 2, 3].map(b => `<th colspan="2">${quandRot(b)}</th>`).join('')}</tr></thead><tbody>${classes().map(x => `<tr class="${x.id === E.moi ? 'moi' : ''}"><th class="name">${esc(nomC(x))}</th>${p.par[x.id] ? p.par[x.id].map(v => [0, 1].map(k => { const a = atelier(v, k); return `<td><span style="background:${a.coul}">${a.court}</span></td>`; }).join('')).join('') : '<td colspan="8">À placer</td>'}</tr>`).join('')}</tbody></table></div></div>`;
   } else {
     const T = TOURNOIS[o], eq = tournoi(o), par = Object.fromEntries(classes().map(x => [x.id, x])), r = rencontres(p.parPoule), tailles = eq.flat().map(e => e.reduce((s, x) => s + x.n, 0));
-    c = eq.length ? `<div class="g2"><div class="carte"><h2>${T.nom}</h2><p>${T.quand}. ${eq.flat().length} équipes de ${Math.min(...tailles)} à ${Math.max(...tailles)} élèves, réparties en 8 poules. Chaque équipe réunit deux petits noyaux de copains venus de <b>deux villes différentes</b>.</p><p>${T.d}</p>${T.regles ? `<div><a class="bt" href="${T.regles}" target="_blank" rel="noopener">Voir les règles</a></div>` : ''}</div>
+    c = eq.length ? `<div class="g2"><div class="carte"><h2>${T.nom}</h2><p>Temps fort du ${T.quand.toLowerCase()} : tout le monde joue en même temps. ${eq.flat().length} équipes de ${Math.min(...tailles)} à ${Math.max(...tailles)} élèves, réparties en 8 poules. Chaque équipe réunit deux petits noyaux de copains venus de <b>deux villes différentes</b>.</p><p>${T.d}</p>${T.regles ? `<div><a class="bt" href="${T.regles}" target="_blank" rel="noopener">Voir les règles</a></div>` : ''}</div>
       <div class="carte"><h2>Ordre des rencontres</h2><p>Le même sur les 8 terrains : ${r.length} rencontres d’environ ${Math.floor(T.minutes / r.length)} min, rotation comprise${T.jeu && p.parPoule === 5 ? `, dont ${T.jeu} min de jeu` : ''}.</p><p class="num">${r.map(x => x.join('–')).join(' · ')}</p>${role() === 'orga' ? `<label>Équipes par poule<select id="par-poule" data-ch="parPoule">${[4, 5, 6].map(n => `<option ${n === p.parPoule ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}</div></div>
       <div class="g4">${eq.map((q, i) => `<article class="carte"><div class="rg entre"><h3>${POULES[i]}</h3><span class="petit doux">Terrain ${i + 1}</span></div><ul class="poule">${q.map((e, k) => `<li class="${e.some(x => x.id === E.moi) ? 'moi' : ''}"><span class="num">${k + 1}</span><span>${e.map(x => `${x.n} de ${esc(nomC(par[x.id]))}`).join('<br>')}</span><b>${e.reduce((s, x) => s + x.n, 0)}</b></li>`).join('')}</ul></article>`).join('')}</div>` : '<div class="carte"><p>Pas assez d’élèves inscrits pour former les équipes.</p></div>';
   }
@@ -233,8 +246,8 @@ V.infos = () => `<section class="bande pile">${titre('Infos pratiques')}<img cla
   <div class="carte"><h2>En cas d’urgence</h2><p class="gros" style="font-size:56px;color:var(--corail)">112</p><p>Numéro d’urgence européen, valable en Grèce. Prévenez ensuite l’organisation. Le site annonce une infirmerie, avec médecin et infirmières.</p></div>
   <div class="carte"><h2>Venir en car</h2><p>Depuis l’autoroute Athènes-Lamia, le site indique : sortie Agios Stefanos, direction barrage de Marathon, puis à gauche à Kalentzi vers Grammatiko. Il propose un autre itinéraire aux cars, par Marathon et Kato Souli.</p><a href="https://www.sportsvillage.gr/en/plhrofories/odhgies-prosbashs">Itinéraires détaillés</a></div></div>
   <div class="g2"><div class="carte"><h2>Sur place</h2><ul class="points"><li>Terrain en herbe de 50 × 90 m et terrain de foot à 5</li><li>Terrains de basket, beach-volley et tennis, mur d’escalade, gymnase</li><li>Piscine chauffée de 25 × 33 m et petit bassin de 8 × 16 m</li><li>Deux salles à manger de 455 m² chacune</li><li>Petites maisons avec douche et toilettes</li></ul></div>
-  <div class="carte"><h2>À préparer avec la classe</h2><ul class="points"><li>Un exposé sur sa ville, pour la soirée culturelle</li><li>Un costume traditionnel pour le défilé</li><li>Tenue de sport, chapeau, gourde, crème solaire et maillot de bain</li><li>Une assurance pour tous, élèves et accompagnateurs</li><li>Un enseignant et deux accompagnateurs par classe, selon l’effectif</li></ul></div></div>
-  <div class="carte"><h2>Contacts</h2><div class="g3"><p><b>Nathalie Carpentier</b><br>Directrice du premier degré, Lycée franco-hellénique Eugène Delacroix<br>dirprim@lfh.gr</p><p><b>Cédric Deanaz</b><br>Coordonnateur de la ligue sportive ZESE<br>cedric.deanaz@aefe.fr</p><p><b>Lisenn Maret</b><br>Référente sport scolaire de la ZESE<br>lisenn.maret@aefe.fr</p></div></div></section>`;
+  <div class="carte"><h2>À préparer avec la classe</h2><ul class="points"><li>Un exposé sur sa ville, pour la soirée culturelle</li><li>Un costume traditionnel pour le défilé</li><li>L’ultimate : lancer, attraper et les règles de base, avant le tournoi du mercredi</li><li>Tenue de sport, chapeau, gourde, crème solaire et maillot de bain</li><li>Une assurance pour tous, élèves et accompagnateurs</li><li>Un enseignant et deux accompagnateurs par classe, selon l’effectif</li></ul></div></div>
+  <div class="carte"><h2>Contacts</h2><div class="g4"><p><b>Nathalie Carpentier</b><br>Directrice du premier degré, Lycée franco-hellénique Eugène Delacroix<br>dirprim@lfh.gr</p><p><b>Poli Dora Spyriounis</b><br>Assistante de direction, Lycée franco-hellénique Eugène Delacroix<br>p.spyriounis@lfh.gr</p><p><b>Cédric Deanaz</b><br>Coordonnateur de la ligue sportive ZESE<br>cedric.deanaz@aefe.fr</p><p><b>Lisenn Maret</b><br>Référente sport scolaire de la ZESE<br>lisenn.maret@aefe.fr</p></div></div></section>`;
 
 const manque = d => { const r = []; if (!d.etab) r.push('établissement'); if (!d.resp) r.push('responsable'); if (!d.tel && !d.mail) r.push('contact'); for (const [s, n] of [['arrivee', 'arrivée'], ['depart', 'départ']]) if (!trajets().some(x => x.deleg === d.id && x.sens === s)) r.push(n); return r; };
 V.ecole = () => {
@@ -357,20 +370,24 @@ function scene() {
   const olivier = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path fill="#6b4a2b" d="M-6 0C-2-20-12-30-4-48l8 2c-4 16 8 28 6 46z"/><path fill="var(--olive2)" d="M-44-54c-4-24 18-34 30-30 8-18 38-16 42 2 20 0 26 26 8 36-20 12-68 12-80-8z"/><path fill="var(--olive)" d="M-40-60c0-20 18-26 28-22 8-14 30-12 32 2-20-4-30 8-34 16-10-4-20-2-26 4z"/></g>`;
   const rayons = Array.from({ length: 16 }, (_, i) => `<path d="M0-104l9 -0 -9-38-9 38z" transform="rotate(${i * 22.5})"/>`).join('');
   const colonnes = Array.from({ length: 7 }, (_, i) => `<path fill="var(--mur)" d="M${i * 25} 0h13v62h-13z"/><path fill="var(--ombre)" d="M${i * 25 + 9} 0h4v62h-4z"/>`).join('');
+  /* Athlètes dessinés comme des pictogrammes : une tête et des membres en traits épais, pieds en (0, 0). */
+  const athlete = (x, y, s, c, tete, traits, plus = '') => `<g transform="translate(${x} ${y}) scale(${s})"><g class="athlete"><circle cx="${tete[0]}" cy="${tete[1]}" r="14" fill="${c}"/><path d="${traits}" fill="none" stroke="${c}" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>${plus}</g></g>`;
+  const course = 'M6-96L-4-58M6-94L30-78 46-98M4-94L-20-86-32-62M-4-58L26-48 20-12M-4-58L-16-28-48-24';
   return `<svg viewBox="0 0 1200 430" preserveAspectRatio="xMidYMax slice" aria-label="Un temple sur une colline, un village blanc et la mer">
-  <g transform="translate(600 170)" fill="var(--astre)"><circle r="92"/>${rayons}</g>
+  <g transform="translate(600 205) scale(.92)" fill="var(--astre)"><circle r="92"/>${rayons}</g>
   <path fill="var(--mont)" opacity=".6" d="M0 260C90 190 170 200 250 235 330 180 420 200 520 262H0zM700 262c70-60 150-50 210-20 90-60 190-40 290 10v10z"/>
   <path fill="var(--eau1)" d="M0 255h1200v175H0z"/><g class="vague" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"><path d="M430 285q14-9 28 0t28 0M560 305q14-9 28 0t28 0 28 0M700 280q14-9 28 0t28 0M480 335q14-9 28 0t28 0M650 345q14-9 28 0t28 0"/></g>
-  <g transform="translate(590 262)"><path fill="#fff" d="M0-44v40h-30zM5-50v46h30z"/><path fill="#d23c17" d="M-36 0h76l-12 14h-50z"/></g>
+  <g transform="translate(545 264) scale(.7)"><path fill="#fff" d="M0-44v40h-30zM5-50v46h30z"/><path fill="#d23c17" d="M-36 0h76l-12 14h-50z"/></g>
   <path fill="var(--olive)" d="M0 430V300C60 230 150 205 240 208c90 2 150 60 230 222z"/><path fill="var(--olive2)" d="M300 220c70 30 120 100 170 210H380c-10-90-40-160-80-210z"/>
   <g transform="translate(130 138)"><path fill="var(--mur)" d="M-14-6h192l-96-42z"/><path fill="var(--ombre)" d="M10-10h144L82-40zM-14-6h192v8h-192z"/>${colonnes}<path fill="var(--mur)" d="M-16 62h196v8H-16zM-24 70h212v9H-24z"/><path fill="var(--ombre)" d="M-24 77h212v5H-24z"/></g>
   <path fill="var(--mont)" d="M720 430c20-110 110-190 230-200 110-10 190 20 250 60v140z"/>
   ${maison(800, 318, 74, 70)}${maison(868, 270, 84, 84)}${maison(946, 226, 78, 90)}${maison(1018, 262, 90, 92)}${maison(1100, 236, 110, 110)}${maison(910, 340, 100, 90)}${maison(1040, 346, 120, 84)}${dome(910, 270, 34)}${dome(985, 226, 28)}${dome(1100, 346, 40)}
   <path fill="#d8347a" d="M806 392c10-26 40-34 58-18 20-18 50-4 48 20zM1006 392c8-20 30-26 44-12 16-10 36 2 34 18z"/>
-  <path fill="var(--eau2)" d="M0 400q150-24 300 0t300 0 300 0 300 0v30H0z"/>
-  ${olivier(66, 372, 1.15)}${olivier(330, 352, .9)}${olivier(740, 408, 1.05)}
+  ${olivier(66, 372, 1.15)}${olivier(330, 352, .9)}${olivier(850, 398, .95)}
   <g transform="translate(455 292)"><path fill="var(--mur)" d="M-30 58h60v110h-60zM-42 40h84v18h-84z"/><path fill="var(--ombre)" d="M14 58h16v110H14zM-42 52h84v6h-84z"/><path stroke="var(--ombre)" stroke-width="3" d="M-16 62v110M0 62v110"/>
-  <g id="chouette" role="button" tabindex="0" aria-label="Demander un mot grec à la chouette" data-act="mot"><path fill="#8a5a2b" d="M-38-24c-4-34 6-46 4-60 12 8 22 8 34 8s22 0 34-8c-2 14 8 26 4 60 0 44-14 66-38 66s-38-22-38-66z"/><path fill="#f3dcae" d="M-20 0c0-14 40-14 40 0 0 24-8 36-20 36S-20 24-20 0z"/><path fill="#6b431d" d="M-38-24c-2 40 4 56 14 62-2-24-6-40-14-62zM38-24c2 40-4 56-14 62 2-24 6-40 14-62z"/><circle cx="-16" cy="-34" r="17" fill="#fff"/><circle cx="16" cy="-34" r="17" fill="#fff"/><circle cx="-14" cy="-33" r="8" fill="#12305a"/><circle cx="14" cy="-33" r="8" fill="#12305a"/><path fill="#ffb300" d="M-6-24H6L0-12zM-18 38h12v6h-12zM6 38h12v6H6z"/><g fill="#7fa03f"><path d="M-36-62q4-14 18-14-2 14-18 14zM-20-70q8-12 20-8-6 12-20 8zM36-62q-4-14-18-14 2 14 18 14zM20-70q-8-12-20-8 6 12 20 8z"/></g></g></g></svg>`;
+  <g id="chouette" role="button" tabindex="0" aria-label="Demander un mot grec à la chouette" data-act="mot"><path fill="#8a5a2b" d="M-38-24c-4-34 6-46 4-60 12 8 22 8 34 8s22 0 34-8c-2 14 8 26 4 60 0 44-14 66-38 66s-38-22-38-66z"/><path fill="#f3dcae" d="M-20 0c0-14 40-14 40 0 0 24-8 36-20 36S-20 24-20 0z"/><path fill="#6b431d" d="M-38-24c-2 40 4 56 14 62-2-24-6-40-14-62zM38-24c2 40-4 56-14 62 2-24 6-40 14-62z"/><circle cx="-16" cy="-34" r="17" fill="#fff"/><circle cx="16" cy="-34" r="17" fill="#fff"/><circle cx="-14" cy="-33" r="8" fill="#12305a"/><circle cx="14" cy="-33" r="8" fill="#12305a"/><path fill="#ffb300" d="M-6-24H6L0-12zM-18 38h12v6h-12zM6 38h12v6H6z"/><g fill="#7fa03f"><path d="M-36-62q4-14 18-14-2 14-18 14zM-20-70q8-12 20-8-6 12-20 8zM36-62q-4-14-18-14 2 14 18 14zM20-70q-8-12-20-8 6 12 20 8z"/></g></g></g>
+  <path fill="#d8330c" d="M0 392q300-34 600-14t600-8v60H0z"/><path fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3" d="M0 407q300-34 600-14t600-8M0 424q300-34 600-14t600-8"/>
+  ${athlete(618, 398, .96, '#0b1f4d', [16, -120], course)}${athlete(745, 372, 1.02, '#fff', [0, -132], 'M0-110L-6-68M0-106L22-128 40-154M0-106L-24-94-38-112M-6-68L16-48 2-22M-6-68L-32-54-54-68', '<ellipse cx="50" cy="-166" rx="26" ry="8" fill="#ffc21f" transform="rotate(-14 50 -166)"/>')}${athlete(1010, 400, 1.02, '#ffc21f', [16, -120], course, '<circle cx="54" cy="-104" r="13" fill="#fff"/>')}${athlete(225, 402, 1, '#fff', [16, -120], course)}</svg>`;
 }
 
 /* ---------- Navigation ---------- */
@@ -383,7 +400,7 @@ function rendre() {
   document.querySelectorAll('#menu a,#onglets a').forEach(a => a.hash.slice(1) === E.page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (f && !$('#fenetre').open) document.getElementById(f)?.focus({ preventScroll: true }); window.scrollTo(x, y); photo();
 }
-function aller() { const p = location.hash.slice(1); E.page = PAGES[p] ? p : 'accueil'; rendre(); window.scrollTo(0, 0); }
+function aller() { const p = location.hash.slice(1); E.page = PAGES[p] ? p : 'accueil'; rendre(); window.scrollTo(0, 0); const v = $('#vue'); v.classList.remove('entree'); void v.offsetWidth; v.classList.add('entree'); clearTimeout(aller.t); aller.t = setTimeout(() => v.classList.remove('entree'), 500); }
 function photo() { window.claude?.hot?.snapshot?.(() => ({ E })); }
 function menus() {
   $('#menu').innerHTML = visibles().filter(k => k !== 'accueil').map(k => `<a href="#${k}">${PAGES[k][0]}</a>`).join('');
