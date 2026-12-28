@@ -52,6 +52,7 @@ function composerRotations(cl, cap, graine) {
 /* ---------- Tournois ----------
    Chaque classe est découpée en petits noyaux de 3 ou 4 élèves ; une équipe réunit deux noyaux de villes différentes.
    « eviter » : paires de classes déjà réunies dans un autre tournoi. */
+const EQUIPE_MAX = 8; // six joueurs et deux remplaçants
 function composerTournoi(cl, nbPoules, parPoule, graine, eviter) {
   const r = hasard(graine), T = nbPoules * parPoule, N = cl.reduce((s, c) => s + c.n, 0), K = 2 * T;
   if (N < K) return [];
@@ -69,7 +70,7 @@ function composerTournoi(cl, nbPoules, parPoule, graine, eviter) {
       const a = v[i], b = v[i + 1], t = a.n + b.n;
       if (a.deleg === b.deleg) c += 500;
       if (evite.has([a.id, b.id].sort().join())) c += 4;
-      c += 6 * Math.max(0, Math.abs(t - moy) - .99);
+      c += 6 * Math.max(0, Math.abs(t - moy) - .99) + 60 * Math.max(0, t - EQUIPE_MAX);
     }
     for (let i = s; i < e; i++) { vus[v[i].id] = (vus[v[i].id] || 0) + 1; vus['d' + v[i].deleg] = (vus['d' + v[i].deleg] || 0) + 1; }
     for (const k in vus) c += k[0] === 'd' ? Math.max(0, vus[k] - 3) * 3 : (vus[k] - 1) * 8;

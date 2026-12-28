@@ -2,7 +2,7 @@
    En ligne : on sert toujours la dernière version publiée (sans attendre le cache du navigateur), et on en garde une copie.
    Hors ligne : on sert la dernière copie gardée. Rien à modifier ici lors d'une mise à jour. */
 const CACHE = 'cmj2027';
-const FICHIERS = ['./', 'index.html', 'style.css', 'donnees.js', 'brassage.js', 'app.js', 'manifest.webmanifest', 'logo.png', 'amphitheatre.jpg', 'icon-192.png', 'icon-512.png'];
+const FICHIERS = ['./', 'index.html', 'style.css', 'donnees.js', 'brassage.js', 'app.js', 'manifest.webmanifest', 'logo.png', 'amphitheatre.jpg', 'regles-pri-pri.pdf', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting()));

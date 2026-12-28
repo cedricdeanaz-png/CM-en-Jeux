@@ -45,7 +45,7 @@ const GROUPES = ['Zeus', 'Héra', 'Athéna', 'Apollon', 'Artémis', 'Hermès', '
 const POULES = ['Olympie', 'Delphes', 'Corinthe', 'Némée', 'Sparte', 'Thèbes', 'Mycènes', 'Marathon'];
 
 const TOURNOIS = {
-  pripri: { nom: 'Tournoi de Pri-Pri', quand: 'Mardi 18 mai', minutes: 80, d: 'Les règles sont sur le Drive de la ligue. Le format en poules est une proposition à vérifier avec elles.' },
+  pripri: { nom: 'Tournoi de Pri-Pri', quand: 'Mardi 18 mai', minutes: 80, jeu: 6, regles: 'regles-pri-pri.pdf', d: 'Six joueurs par équipe sur le terrain, remplacements illimités. Terrains de 10 m sur 15 m.' },
   ultimate: { nom: 'Tournoi d’ultimate', quand: 'Mercredi 19 mai', minutes: 120, d: 'Une poule par terrain. Pendant qu’une rencontre se joue, une équipe arbitre et compte les points, les autres soufflent et encouragent.' }
 };
 
